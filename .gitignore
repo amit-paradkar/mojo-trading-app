@@ -1,0 +1,51 @@
+# ====================================================================
+# 🔥 MOJO TRADING ENGINE PRODUCTION GITIGNORE
+# ====================================================================
+
+# --- Security & Credentials ---
+# DO NOT commit private keys, credentials, or local environment parameters
+.env
+.env.*
+*.enc
+*.key
+secret_keys/
+
+# --- Local Data Lakes & Storage ---
+# Never push massive tick logs, Parquet archives, or raw source data files
+market_data_lake/
+source_data/
+secure_reports/
+*.csv
+*.parquet
+*.json
+*.log
+
+# --- Mojo & Compiler Outputs ---
+# Exclude built machine-executable native binaries and compiler caches
+/trading_dashboard
+/trading_dashboard.o
+.mojo_cache/
+.modular/
+build/
+bin/
+dist/
+
+# --- Python Environments & Dependency Wrappers ---
+# Exclude virtual environments used for Mojo Python bridging interfaces
+venv/
+.venv/
+env/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.ipynb_checkpoints/
+
+# --- Containerization & IDE Configurations ---
+# Ignore local Docker desktop infrastructure volume locks and system files
+.docker/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

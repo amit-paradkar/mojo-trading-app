@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+  exchange-server:
+    build:
+      context: .
+      dockerfile: Dockerfile.server
+    ports:
+      - "9999:9999"
+    volumes:
+      - .:/app/source_data
+    networks:
+      - quant-network
+
+  data-ingestor:
+    build:
+      context: .
+      dockerfile: Dockerfile.client
+    volumes:
+      - ./market_data_lake:/app/market_data_lake
+      - .:/app/source_data
+    depends_on:
+      - exchange-server
+    networks:
+      - quant-network
+    command: [
+      "./trading_dashboard", 
+      "INGEST", 
+      "${DATA_SOURCE_TYPE}", 
+      "/app/source_data/source_data/${INPUT_PATH}", 
+      "${TARGET_SYMBOL}",
+      "${PARQUET_COMPRESSION}",
+      "${PARQUET_COMPRESSION_LEVEL}"
+    ]
+
+  strategy-backtester:
+    build:
+      context: .
+      dockerfile: Dockerfile.client
+    volumes:
+      - ./market_data_lake:/app/market_data_lake:ro
+      - ./secure_reports:/app/secure_reports
+    depends_on:
+      data-ingestor:
+        condition: service_completed_successfully
+    networks:
+      - quant-network
+    command: [
+      "./trading_dashboard", 
+      "BACKTEST", 
+      "${REGIME_NAME}", 
+      "${REGIME_YEAR}", 
+      "${REGIME_MONTH}",
+      "${BACKTEST_REPORT_SECRET_KEY}"
+    ]
+    tty: true
+    stdin_open: true
+
+networks:
+  quant-network:
+    driver: bridge
